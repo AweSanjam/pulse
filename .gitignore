@@ -1,0 +1,15 @@
+# Build output
+android/**/build/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+*.apk
+*.idsig
+__pycache__/
+
+# Personal health data and screenshots of it: never commit
+/data/
+/shots/
+
+# 1.6 GB on-device model (download from litert-community/Qwen2.5-1.5B-Instruct)
+/models/
