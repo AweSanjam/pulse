@@ -1,6 +1,7 @@
 package app.vitals.pulse
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -46,6 +47,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.vitals.pulse.data.Fitbit
 import app.vitals.pulse.data.MobvoiLoginActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -120,6 +122,12 @@ class MainActivity : ComponentActivity() {
                                     onGrantHc = { hcLauncher.launch(vm.hc.permissions) },
                                     onMobvoi = { mobvoiLauncher.launch(Intent(this@MainActivity, MobvoiLoginActivity::class.java)) },
                                     onRefresh = { vm.refresh() }, onCompanion = vm::setCompanion, onAge = vm::setAge,
+                                    onFitbit = { id ->
+                                        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Fitbit.authUrl(this@MainActivity, id)))) }
+                                    },
+                                    onFitbitDisconnect = { Fitbit.signOut(this@MainActivity); vm.refresh() },
+                                    fitbitClientId = Fitbit.clientId(this@MainActivity),
+                                    fitbitConnected = Fitbit.connected(this@MainActivity),
                                 )
                             }
                         }
@@ -164,6 +172,6 @@ private fun Header(modifier: Modifier = Modifier) {
     Row(modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("PULSE", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.weight(1f))
-        Text("TicWatch Pro 5", style = MaterialTheme.typography.labelSmall)
+        Text("Fitbit Air", style = MaterialTheme.typography.labelSmall)
     }
 }

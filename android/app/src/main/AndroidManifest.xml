@@ -64,6 +64,21 @@
             android:exported="false"
             android:label="Connect Mobvoi" />
 
+        <!-- Fitbit OAuth 2.0 redirect lands here: pulse://fitbit/callback -->
+        <activity
+            android:name=".data.FitbitCallbackActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pulse" android:host="fitbit" android:pathPrefix="/callback" />
+            </intent-filter>
+        </activity>
+
         <!-- Keeps the tablet link up while a tablet is paired; re-reads sources every 30 min. -->
         <service
             android:name=".sync.SyncService"

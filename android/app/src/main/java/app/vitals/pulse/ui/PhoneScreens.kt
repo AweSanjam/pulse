@@ -70,6 +70,7 @@ private fun myAddresses(): List<String> = runCatching {
 fun SourcesScreen(
     s: UiState, coach: Coach, link: PairLink, onGrantHc: () -> Unit, onMobvoi: () -> Unit, onRefresh: () -> Unit,
     onCompanion: (String) -> Unit, onAge: (Int) -> Unit,
+    onFitbit: (String) -> Unit, onFitbitDisconnect: () -> Unit, fitbitClientId: String, fitbitConnected: Boolean,
 ) {
     var url by remember(s.companionUrl) { mutableStateOf(s.companionUrl) }
     var age by remember(s.age) { mutableStateOf(s.age.toString()) }
@@ -92,9 +93,16 @@ fun SourcesScreen(
             }
         }
         item {
-            SectionCard("Watch", Stat.Hrv, trailing = "WEAR OS") {
-                Text(s.sources.watch, color = Color.White)
-                Text("Pulse on the TicWatch gets the last 7 days after every sync, and asks for fresh data when you open it.", fontSize = 12.sp, color = Dim)
+            var clientId by remember(fitbitClientId) { mutableStateOf(fitbitClientId) }
+            SectionCard("Fitbit Air", Stat.Hrv, trailing = if (fitbitConnected) "CONNECTED" else "CONNECT") {
+                Text(s.sources.fitbit, color = Color.White)
+                Text("Sleep, HRV, SpO2, breathing rate, steps and workouts (including Fitbit GPS runs) straight from the Fitbit Web API — no Google Health app.", fontSize = 12.sp, color = Dim)
+                Text("Register a free Personal app at dev.fitbit.com (redirect URL pulse://fitbit/callback), then paste its OAuth 2.0 Client ID here and tap Connect.", fontSize = 12.sp, color = Dim, modifier = Modifier.padding(top = 6.dp))
+                OutlinedTextField(clientId, { clientId = it.trim() }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, label = { Text("Fitbit OAuth Client ID") })
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button({ if (clientId.isNotBlank()) onFitbit(clientId) }) { Text(if (fitbitConnected) "Reconnect" else "Connect Fitbit") }
+                    if (fitbitConnected) OutlinedButton(onFitbitDisconnect) { Text("Disconnect") }
+                }
             }
         }
         item {
