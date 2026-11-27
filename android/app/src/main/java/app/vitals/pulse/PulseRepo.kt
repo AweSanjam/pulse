@@ -3,6 +3,7 @@ package app.vitals.pulse
 import android.content.Context
 import android.util.Log
 import app.vitals.pulse.data.DayScore
+import app.vitals.pulse.data.Fitbit
 import app.vitals.pulse.data.HealthConnectRepo
 import app.vitals.pulse.data.LaptopCompanion
 import app.vitals.pulse.data.MobvoiCloud
@@ -26,6 +27,7 @@ import java.io.File
 data class Sources(
     val healthConnect: String = "Checking...",
     val mobvoi: String = "Not connected",
+    val fitbit: String = "Not connected",
     val companion: String = "Not checked",
     val model: String = "Checking...",
     val watch: String = "Not checked",
@@ -114,6 +116,14 @@ object PulseRepo {
                     src = src.copy(mobvoi = if (it.stress.isEmpty() && it.heartRate.isEmpty()) "Signed out" else "${it.stress.size} stress, ${it.skinTemp.size} temp points")
                 }
                 .onFailure { e -> src = src.copy(mobvoi = "Error: ${e.message}") }
+        }
+        if (Fitbit.connected(app)) {
+            runCatching { withContext(Dispatchers.IO) { Fitbit.load(app, DAYS) } }
+                .onSuccess {
+                    raw = raw.merge(it)
+                    src = src.copy(fitbit = "${it.sleeps.size} sleeps, ${it.hrv.size} HRV nights, ${it.workouts.size} activities")
+                }
+                .onFailure { e -> src = src.copy(fitbit = "Error: ${e.message}") }
         }
         // Tailscale address first, then localhost for when the phone is on USB with `adb reverse tcp:8787 tcp:8787`.
         val companion = listOf(companionUrl, "http://127.0.0.1:8787").distinct().map { LaptopCompanion(it) }.firstOrNull { it.reachable() }

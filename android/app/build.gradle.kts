@@ -12,10 +12,10 @@ android {
         applicationId = "app.vitals.pulse"
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
+        versionCode = 3
         // Kept out of the repo: set pulseCompanion in ~/.gradle/gradle.properties.
         buildConfigField("String", "COMPANION_URL", "\"${providers.gradleProperty("pulseCompanion").getOrElse("http://127.0.0.1:8787")}\"")
-        versionName = "1.1"
+        versionName = "1.2"
     }
 
     buildTypes {

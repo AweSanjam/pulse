@@ -13,4 +13,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Pulse"
-include(":core", ":ui", ":app", ":tablet", ":wear")
+// :wear (TicWatch Pro 5 app) dropped — GPS is phone-assisted via the Fitbit Air; no watch.
+include(":core", ":ui", ":app", ":tablet")
